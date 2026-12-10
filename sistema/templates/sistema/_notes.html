@@ -1,0 +1,15 @@
+<ul class="list-unstyled timeline mb-0">
+  {% for n in notes %}
+    <li class="mb-2 {% if n.kind == 'event' %}event{% endif %}">
+      <span class="small text-secondary">{{ n.created_at|date:"Y-m-d H:i" }}</span>
+      {% if n.kind == 'comment' %}
+        <div class="border rounded p-2 bg-body"><i class="bi bi-chat-left-text"></i>
+          <strong>{{ n.author.profile.name|default:n.author.username }}:</strong> {{ n.text|linebreaksbr }}</div>
+      {% else %}
+        · {{ n.text }}
+      {% endif %}
+    </li>
+  {% empty %}
+    <li class="text-secondary">Pastabų dar nėra.</li>
+  {% endfor %}
+</ul>

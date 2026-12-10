@@ -1,0 +1,24 @@
+{% extends "sistema/base.html" %}
+{% block title %}Lankomumas {{ lecture.date }}{% endblock %}
+{% block content %}
+{% include "sistema/destytojas/_course_nav.html" with tab="attendance" %}
+<div class="card"><div class="card-body">
+  <h2 class="h5">Paskaita {{ lecture.date|date:"Y-m-d" }}</h2>
+  <form method="post">{% csrf_token %}
+    <input class="form-control mb-3" name="topic" value="{{ lecture.topic }}" placeholder="Tema">
+    <div class="mb-2">
+      <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.querySelectorAll('.att').forEach(c => c.checked = true)">Pažymėti visus</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.querySelectorAll('.att').forEach(c => c.checked = false)">Nuimti visus</button>
+    </div>
+    <div class="list-group mb-3">
+      {% for s, here in students %}
+        <label class="list-group-item"><input class="form-check-input me-2 att" type="checkbox" name="present" value="{{ s.pk }}" {% if here %}checked{% endif %}> {{ s.full_name }}</label>
+      {% empty %}<div class="text-secondary">Studentų dar nėra.</div>{% endfor %}
+    </div>
+    <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="cancelled" id="cancelled" {% if lecture.cancelled %}checked{% endif %}>
+      <label class="form-check-label" for="cancelled">Paskaita neįvyko (neskaičiuojama į lankomumą)</label></div>
+    <button class="btn btn-primary">Išsaugoti</button>
+    <button name="action" value="delete" class="btn btn-outline-danger float-end" onclick="return confirm('Ištrinti paskaitą?')">Ištrinti paskaitą</button>
+  </form>
+</div></div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "sistema/base.html" %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ course.title }} <small class="text-secondary">{{ course.group_name }}</small></h1>
+<p class="text-secondary">{{ student.full_name }}
+  {% if not student.approved %}<span class="badge text-bg-warning">Laukia dėstytojo patvirtinimo</span>{% endif %}</p>
+{% if course.description %}<div class="alert alert-light border">{{ course.description|linebreaksbr }}</div>{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card mb-4"><div class="card-body">
+      <h2 class="h5">Mano repozitorija</h2>
+      {% if student.repo_full_name %}
+        <p class="mb-1"><a href="{{ student.repo_url }}" target="_blank" rel="noopener"><i class="bi bi-github"></i> {{ student.repo_full_name }}</a>
+          <span class="badge text-bg-{{ student.status_color }}">{{ student.get_status_display }}</span></p>
+        <p class="small text-secondary">Pateikta {{ student.submitted_at|date:"Y-m-d H:i" }}
+          {% if student.last_commit_at %} · paskutinis commit'as {{ student.last_commit_at|date:"Y-m-d H:i" }}{% endif %}</p>
+      {% else %}
+        <p class="text-secondary">Repozitorija dar nepateikta.</p>
+      {% endif %}
+
+      {% if student.status == "taisyti" %}
+        <div class="alert alert-warning">Dėstytojas paprašė pataisyti darbą. Perskaityk komentarus, pataisyk ir pateik iš naujo.</div>
+      {% endif %}
+
+      {% if can_submit %}
+        <form method="post" class="mt-3">{% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+          <div class="mb-2">{{ form.repo_choice.label_tag }} {{ form.repo_choice }}</div>
+          <div class="mb-2">{{ form.repo_url.label_tag }} {{ form.repo_url }}</div>
+          <button class="btn btn-primary">{% if student.repo_full_name %}Pateikti iš naujo{% else %}Pateikti{% endif %}</button>
+          <div class="form-text">Pateikti galima tik savo viešą repozitoriją. Vienam dalykui pateikiama viena repozitorija.</div>
+        </form>
+      {% else %}
+        <p class="text-secondary small">Dėstytojas šiuo metu nepriima pateikimų.</p>
+      {% endif %}
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <h2 class="h5">Dėstytojo pastabos ir istorija</h2>
+      {% include "sistema/_notes.html" %}
+    </div></div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card mb-4"><div class="card-body">
+      <h2 class="h5">Pažymiai</h2>
+      <table class="table table-sm mb-2">
+        {% for a, value in assessments %}
+          <tr><td>{{ a.title }} <span class="text-secondary small">{{ a.weight }}%{% if a.due_date %} · iki {{ a.due_date|date:"m-d" }}{% endif %}</span></td>
+              <td class="text-end fw-semibold">{{ value|default_if_none:"–" }}</td></tr>
+        {% empty %}<tr><td class="text-secondary">Užduočių dar nėra.</td></tr>{% endfor %}
+      </table>
+      <p class="mb-0">Svertinis vidurkis: <strong>{{ average|default_if_none:"–" }}</strong></p>
+      <p class="mb-0">Lankomumas: <strong>{% if attendance is not None %}{{ attendance }}%{% else %}–{% endif %}</strong></p>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <h2 class="h5">Paskutiniai commit'ai</h2>
+      {% include "sistema/_commits.html" %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

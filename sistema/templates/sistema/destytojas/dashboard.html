@@ -1,0 +1,22 @@
+{% extends "sistema/base.html" %}
+{% block title %}Mano dalykai{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Mano dalykai</h1>
+  <a class="btn btn-primary" href="{% url 'course_create' %}"><i class="bi bi-plus-lg"></i> Naujas dalykas</a>
+</div>
+<div class="row g-3">
+  {% for c in courses %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100"><div class="card-body">
+        <h2 class="h5"><a href="{% url 'journal' c.pk %}" class="stretched-link text-decoration-none">{{ c.title }}</a></h2>
+        <p class="text-secondary mb-1">{{ c.group_name }} {{ c.semester }}</p>
+        <p class="mb-0 small">Studentų: {{ c.students.count }} · Užduočių: {{ c.assessments.count }}
+          {% if not c.is_open %}<span class="badge text-bg-secondary">uždaryta</span>{% endif %}</p>
+      </div></div>
+    </div>
+  {% empty %}
+    <div class="col"><div class="alert alert-info">Dalykų dar nėra. Sukurk pirmą dalyką.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

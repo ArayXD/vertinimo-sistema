@@ -1,0 +1,11 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-0">{{ course.title }}</h1>
+    <span class="text-secondary">{{ course.group_name }} {{ course.semester }}</span>
+  </div>
+  <ul class="nav nav-pills">
+    <li class="nav-item"><a class="nav-link {% if tab == 'journal' %}active{% endif %}" href="{% url 'journal' course.pk %}">Žurnalas</a></li>
+    <li class="nav-item"><a class="nav-link {% if tab == 'attendance' %}active{% endif %}" href="{% url 'attendance' course.pk %}">Lankomumas</a></li>
+    <li class="nav-item"><a class="nav-link {% if tab == 'settings' %}active{% endif %}" href="{% url 'course_settings' course.pk %}">Nustatymai</a></li>
+  </ul>
+</div>

@@ -1,0 +1,69 @@
+{% extends "sistema/base.html" %}
+{% block title %}{{ course.title }} – nustatymai{% endblock %}
+{% block content %}
+{% include "sistema/destytojas/_course_nav.html" with tab="settings" %}
+{% include "sistema/_join_link.html" %}
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card mb-4"><div class="card-body">
+      <h2 class="h5">Užduotys (žurnalo stulpeliai)</h2>
+      <table class="table table-sm">
+        <thead><tr><th>Pavadinimas</th><th>Svoris</th><th>Terminas</th><th></th></tr></thead>
+        {% for a in assessments %}
+          <tr><td>{{ a.title }}</td><td>{{ a.weight }}%</td><td>{{ a.due_date|date:"Y-m-d"|default:"–" }}</td>
+            <td class="text-end"><form method="post" onsubmit="return confirm('Ištrinti užduotį ir visus jos pažymius?')">{% csrf_token %}
+              <input type="hidden" name="assessment" value="{{ a.pk }}">
+              <button name="action" value="delete_assessment" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form></td></tr>
+        {% empty %}<tr><td colspan="4" class="text-secondary">Užduočių dar nėra.</td></tr>{% endfor %}
+        <tfoot><tr><th>Iš viso</th><th class="{% if total_weight != 100 %}text-danger{% else %}text-success{% endif %}">{{ total_weight }}%</th><th colspan="2"></th></tr></tfoot>
+      </table>
+      <form method="post">{% csrf_token %}
+        <div class="row g-2">
+          <div class="col-6">{{ assessment_form.title.label_tag }}{{ assessment_form.title }}</div>
+          <div class="col-3">{{ assessment_form.weight.label_tag }}{{ assessment_form.weight }}</div>
+          <div class="col-3">{{ assessment_form.due_date.label_tag }}{{ assessment_form.due_date }}</div>
+          <div class="col-12">{{ assessment_form.description.label_tag }}{{ assessment_form.description }}</div>
+        </div>
+        {% if assessment_form.errors %}<div class="text-danger small">{{ assessment_form.errors }}</div>{% endif %}
+        <button name="action" value="assessment" class="btn btn-primary btn-sm mt-2">Pridėti užduotį</button>
+      </form>
+    </div></div>
+
+    <div class="card mb-4"><div class="card-body">
+      <h2 class="h5">Studentai ({{ students|length }})</h2>
+      <ul class="small">
+        {% for s in students %}<li><a href="{% url 'student_detail' course.pk s.pk %}">{{ s.full_name }}</a>
+          {% if s.user %}<i class="bi bi-github" title="{{ s.user.profile.github_login }}"></i>{% endif %}
+          {% if not s.approved %}<span class="badge text-bg-warning">laukia</span>{% endif %}</li>{% endfor %}
+      </ul>
+      <form method="post">{% csrf_token %}
+        {{ list_form.as_div }}
+        <button name="action" value="students" class="btn btn-primary btn-sm mt-2">Pridėti studentus</button>
+      </form>
+    </div></div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card mb-4"><div class="card-body">
+      <h2 class="h5">Dalyko informacija</h2>
+      <form method="post">{% csrf_token %}
+        {{ course_form.as_div }}
+        <button name="action" value="course" class="btn btn-primary btn-sm mt-2">Išsaugoti</button>
+      </form>
+    </div></div>
+
+    <div class="card border-danger"><div class="card-body">
+      <h2 class="h5">Pavojinga zona</h2>
+      <form method="post" class="mb-3" onsubmit="return confirm('Senoji nuoroda nustos veikti. Tęsti?')">{% csrf_token %}
+        <button name="action" value="new_token" class="btn btn-outline-warning btn-sm">Sukurti naują nuorodą</button>
+      </form>
+      <form method="post">{% csrf_token %}
+        <label class="form-label small">Norėdamas ištrinti dalyką su visais duomenimis, įrašyk jo pavadinimą:</label>
+        <input class="form-control form-control-sm mb-2" name="confirm" placeholder="{{ course.title }}">
+        <button name="action" value="delete_course" class="btn btn-danger btn-sm">Ištrinti dalyką</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

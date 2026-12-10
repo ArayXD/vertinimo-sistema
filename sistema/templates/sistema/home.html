@@ -1,0 +1,21 @@
+{% extends "sistema/base.html" %}
+{% load socialaccount %}
+{% block title %}Prisijungimas{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body p-5 text-center">
+        <h1 class="h3 mb-3">Programavimo darbų pateikimas ir vertinimas</h1>
+        <p class="text-secondary">Studentai pateikia savo GitHub repozitorijas pagal dėstytojo nuorodą,
+          o dėstytojas vienoje vietoje mato pateikimus, aktyvumą, žymi pažymius ir lankomumą.</p>
+        <form method="post" action="{% provider_login_url 'github' next=next %}">
+          {% csrf_token %}
+          <button class="btn btn-dark btn-lg mt-2"><i class="bi bi-github"></i> Prisijungti su GitHub</button>
+        </form>
+        {% if next %}<p class="small text-secondary mt-3">Prisijunk, kad galėtum pateikti darbą dalykui.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

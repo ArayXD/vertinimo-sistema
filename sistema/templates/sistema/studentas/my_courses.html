@@ -1,0 +1,16 @@
+{% extends "sistema/base.html" %}
+{% block title %}Mano dalykai{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Mano dalykai</h1>
+<div class="list-group">
+  {% for s in enrollments %}
+    <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="{% url 'student_course' s.course.pk %}">
+      <span><strong>{{ s.course.title }}</strong> <span class="text-secondary">{{ s.course.group_name }}</span><br>
+        <small class="text-secondary">{{ s.repo_full_name|default:"Repozitorija nepateikta" }}</small></span>
+      <span class="badge text-bg-{{ s.status_color }}">{{ s.get_status_display }}</span>
+    </a>
+  {% empty %}
+    <div class="alert alert-info">Dar neprisijungei prie jokio dalyko. Atidaryk nuorodą, kurią atsiuntė dėstytojas.</div>
+  {% endfor %}
+</div>
+{% endblock %}

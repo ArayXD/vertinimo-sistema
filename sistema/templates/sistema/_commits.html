@@ -1,0 +1,11 @@
+<ul class="list-group list-group-flush">
+  {% for c in commits %}
+    <li class="list-group-item px-0">
+      <a href="{{ c.url }}" target="_blank" rel="noopener"><code>{{ c.sha|slice:":7" }}</code></a>
+      {{ c.message }}
+      <span class="small text-secondary d-block">{{ c.author }} · {{ c.committed_at|date:"Y-m-d H:i" }}</span>
+    </li>
+  {% empty %}
+    <li class="list-group-item px-0 text-secondary">Commit'ų dar nėra.</li>
+  {% endfor %}
+</ul>

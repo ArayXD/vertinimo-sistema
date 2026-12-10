@@ -1,0 +1,62 @@
+{% extends "sistema/base.html" %}
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block content %}
+{% include "sistema/destytojas/_course_nav.html" with tab="" %}
+<a href="{% url 'journal' course.pk %}" class="small">&larr; Atgal į žurnalą</a>
+<h2 class="h4 mt-2">{{ student.full_name }}
+  {% include "sistema/_activity.html" %}
+  <span class="badge text-bg-{{ student.status_color }}">{{ student.get_status_display }}</span>
+  {% if not student.approved %}<span class="badge text-bg-warning">Laukia patvirtinimo</span>{% endif %}
+</h2>
+<p class="text-secondary">
+  GitHub: {% if student.user %}<a href="https://github.com/{{ student.user.profile.github_login }}" target="_blank" rel="noopener">{{ student.user.profile.github_login }}</a>{% else %}neprisijungęs{% endif %}
+  · Repozitorija: {% if student.repo_full_name %}<a href="{{ student.repo_url }}" target="_blank" rel="noopener">{{ student.repo_full_name }}</a>{% else %}nepateikta{% endif %}
+  {% if student.submitted_at %}· pateikta {{ student.submitted_at|date:"Y-m-d H:i" }}{% endif %}
+  {% if student.last_synced_at %}· tikrinta {{ student.last_synced_at|date:"Y-m-d H:i" }}{% endif %}
+</p>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card mb-4"><div class="card-body">
+      <h3 class="h5">Komentaras ir būsena</h3>
+      <form method="post">{% csrf_token %}
+        {{ note_form.as_div }}
+        <button name="action" value="note" class="btn btn-primary mt-2">Išsaugoti</button>
+        <div class="form-text">Pasirink „Reikia pataisyti“, jei nori, kad studentas pataisytų ir pateiktų iš naujo.</div>
+      </form>
+    </div></div>
+    <div class="card"><div class="card-body">
+      <h3 class="h5">Pastabos ir istorija</h3>
+      {% include "sistema/_notes.html" %}
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card mb-4"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center">
+        <h3 class="h5 mb-0">Commit'ai ({{ student.commit_count }})</h3>
+        {% if student.repo_full_name %}<form method="post">{% csrf_token %}<button name="action" value="sync" class="btn btn-sm btn-outline-dark"><i class="bi bi-arrow-repeat"></i></button></form>{% endif %}
+      </div>
+      {% include "sistema/_commits.html" %}
+    </div></div>
+    <div class="card mb-4"><div class="card-body">
+      <h3 class="h5">Pažymiai</h3>
+      <table class="table table-sm">
+        {% for a, value in assessments %}<tr><td>{{ a.title }} <small class="text-secondary">{{ a.weight }}%</small></td><td class="text-end">{{ value|default_if_none:"–" }}</td></tr>{% endfor %}
+      </table>
+      <p class="mb-0">Vidurkis: <strong>{{ average|default_if_none:"–" }}</strong> · Lankomumas: <strong>{% if attendance is not None %}{{ attendance }}%{% else %}–{% endif %}</strong></p>
+    </div></div>
+    <div class="card"><div class="card-body">
+      <h3 class="h5">Valdymas</h3>
+      <form method="post" class="input-group input-group-sm mb-2">{% csrf_token %}
+        <input class="form-control" name="full_name" value="{{ student.full_name }}">
+        <button name="action" value="rename" class="btn btn-outline-primary">Pervadinti</button>
+      </form>
+      <form method="post" class="d-flex flex-wrap gap-2">{% csrf_token %}
+        {% if not student.approved %}<button name="action" value="approve" class="btn btn-sm btn-success">Patvirtinti</button>{% endif %}
+        {% if student.user %}<button name="action" value="unlink" class="btn btn-sm btn-outline-warning" onclick="return confirm('Atsieti GitHub paskyrą?')">Atsieti paskyrą</button>{% endif %}
+        <button name="action" value="delete" class="btn btn-sm btn-outline-danger" onclick="return confirm('Pašalinti studentą su visais pažymiais?')">Pašalinti</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

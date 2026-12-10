@@ -1,0 +1,17 @@
+<div class="card mb-4">
+  <div class="card-body d-flex flex-wrap gap-3 align-items-center">
+    <div id="qr" class="bg-white p-1"></div>
+    <div class="flex-grow-1">
+      <div class="fw-semibold mb-1">Pateikimo nuoroda studentams</div>
+      <div class="input-group">
+        <input id="join-url" class="form-control" value="{{ join_url }}" readonly>
+        <button class="btn btn-outline-primary" type="button"
+                onclick="navigator.clipboard.writeText(document.getElementById('join-url').value); this.textContent='Nukopijuota'">Kopijuoti</button>
+      </div>
+      <div class="form-text">Nusiųsk šią nuorodą studentams arba parodyk QR kodą paskaitoje.
+        {% if not course.is_open %}<span class="text-danger">Pateikimai šiuo metu uždaryti.</span>{% endif %}</div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>new QRCode(document.getElementById("qr"), {text: "{{ join_url|escapejs }}", width: 96, height: 96});</script>

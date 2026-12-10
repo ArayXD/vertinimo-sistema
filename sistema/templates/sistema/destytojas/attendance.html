@@ -1,0 +1,28 @@
+{% extends "sistema/base.html" %}
+{% block title %}{{ course.title }} – lankomumas{% endblock %}
+{% block content %}
+{% include "sistema/destytojas/_course_nav.html" with tab="attendance" %}
+<div class="card mb-4"><div class="card-body">
+  <h2 class="h5">Nauja paskaita</h2>
+  <form method="post" class="row g-2 align-items-end">{% csrf_token %}
+    <div class="col-sm-3">{{ form.date.label_tag }}{{ form.date }}</div>
+    <div class="col-sm-6">{{ form.topic.label_tag }}{{ form.topic }}</div>
+    <div class="col-sm-3"><button class="btn btn-primary w-100">Sukurti ir žymėti</button></div>
+  </form>
+</div></div>
+
+<div class="table-responsive card">
+<table class="table table-sm journal mb-0">
+  <thead class="table-light"><tr><th>Studentas</th>
+    {% for lec in lectures %}<th class="text-center"><a href="{% url 'lecture' course.pk lec.pk %}" title="{{ lec.topic }}">{{ lec.date|date:"m-d" }}</a>{% if lec.cancelled %}<br><small class="text-secondary">neįvyko</small>{% endif %}</th>{% endfor %}
+    <th class="text-center">%</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr><td class="name">{{ row.student.full_name }}</td>
+      {% for lec, here in row.cells %}<td class="text-center">{% if lec.cancelled %}<span class="text-secondary">–</span>{% elif here %}<i class="bi bi-check-lg text-success"></i>{% else %}<i class="bi bi-x text-danger"></i>{% endif %}</td>{% endfor %}
+      <td class="text-center fw-semibold">{% if row.percent is not None %}{{ row.percent }}%{% else %}–{% endif %}</td></tr>
+  {% empty %}<tr><td class="text-secondary">Studentų dar nėra.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

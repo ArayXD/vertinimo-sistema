@@ -1,0 +1,30 @@
+{% extends "sistema/base.html" %}
+{% block title %}Prisijungimas prie dalyko{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4">{{ course.title }}</h1>
+        <p class="text-secondary mb-4">{{ course.group_name }} {{ course.semester }} · dėstytojas {{ course.teacher.profile.name|default:course.teacher.username }}</p>
+        <form method="post">{% csrf_token %}
+          <p class="fw-semibold">Kas tu esi?</p>
+          {% for s in free_students %}
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="student" value="{{ s.pk }}" id="s{{ s.pk }}" required>
+              <label class="form-check-label" for="s{{ s.pk }}">{{ s.full_name }}</label>
+            </div>
+          {% endfor %}
+          <div class="form-check mt-2">
+            <input class="form-check-input" type="radio" name="student" value="new" id="snew" required {% if not free_students %}checked{% endif %}>
+            <label class="form-check-label" for="snew">{% if free_students %}Manęs nėra sąraše{% else %}Įrašysiu savo vardą{% endif %}</label>
+          </div>
+          <input class="form-control mt-2" name="full_name" placeholder="Vardas Pavardė">
+          <div class="form-text">Jei tavęs nėra sąraše, dėstytojas turės patvirtinti.</div>
+          <button class="btn btn-primary mt-3">Tęsti</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
