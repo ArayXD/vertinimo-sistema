@@ -45,6 +45,13 @@ def _get(path, token=None, params=None):
         response = requests.get(API_URL + path, headers=headers, params=params, timeout=TIMEOUT)
     except requests.RequestException as exc:
         raise GitHubError(f"Nepavyko susisiekti su GitHub: {exc}") from exc
+    if response.status_code == 401 and token:
+        # Išsaugotas žetonas nebegalioja. Viešas repozitorijas galima pasiekti ir be jo,
+        # todėl bandome dar kartą be žetono.
+        response = _get(path, None, params)
+        if response.status_code != 200:
+            raise GitHubError("GitHub prieigos raktas negalioja – atsijunk ir vėl prisijunk per GitHub.")
+        return response
     if response.status_code in (403, 429):
         raise GitHubError("GitHub laikinai riboja užklausas. Pabandykite po kelių minučių.")
     return response
@@ -67,11 +74,11 @@ def list_user_repos(login, token=None):
 
 
 def get_repo(full_name, token=None):
-    """Repozitorijos informacija (dict) arba None, jei nerasta / privati."""
+    """Repozitorijos informacija (dict) arba None, jei nerasta / privati (404)."""
     response = _get(f"/repos/{full_name}", token)
     if response.status_code == 200:
         return response.json()
-    if response.status_code in (404, 401):
+    if response.status_code == 404:
         return None
     raise GitHubError(f"GitHub atsakė klaida {response.status_code}")
 

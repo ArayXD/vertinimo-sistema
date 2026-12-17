@@ -289,6 +289,37 @@ class FlowTests(TestCase):
             github.sync_student(self.jonas)
         self.assertEqual(self.jonas.activity()[0], "Tuščia repozitorija")
 
+    def test_expired_token_falls_back_to_public_access(self):
+        """Pasenęs dėstytojo žetonas (401) neturi pažymėti repozitorijos kaip nepasiekiamos."""
+        def fake_get(url, headers, params, timeout):
+            response = mock.Mock()
+            if "Authorization" in headers:
+                response.status_code = 401
+            elif url.endswith("/commits"):
+                response.status_code, response.json.return_value = 200, [fake_commit("c" * 40, "Viešas", 1)]
+            else:
+                response.status_code, response.json.return_value = 200, {"full_name": "jonas/projektas"}
+            return response
+
+        self.jonas.repo_full_name = "jonas/projektas"
+        self.jonas.save()
+        with mock.patch("sistema.github.requests.get", side_effect=fake_get):
+            github.sync_student(self.jonas, "pasenes-zetonas")
+        self.assertEqual(self.jonas.repo_state, Student.REPO_OK)
+        self.assertEqual(self.jonas.last_commit_message, "Viešas")
+
+    def test_expired_token_and_private_repo_gives_clear_error(self):
+        def fake_get(url, headers, params, timeout):
+            return mock.Mock(status_code=401 if "Authorization" in headers else 404)
+
+        self.jonas.repo_full_name = "jonas/slaptas"
+        self.jonas.save()
+        with mock.patch("sistema.github.requests.get", side_effect=fake_get):
+            with self.assertRaisesMessage(github.GitHubError, "prieigos raktas negalioja"):
+                github.sync_student(self.jonas, "pasenes-zetonas")
+        self.jonas.refresh_from_db()
+        self.assertNotEqual(self.jonas.repo_state, Student.REPO_MISSING)
+
     def test_all_pages_render(self):
         """Visi dėstytojo puslapiai atsidaro be klaidų."""
         self.client.force_login(self.teacher)
