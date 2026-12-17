@@ -128,7 +128,7 @@ def student_course(request, pk):
 def submit_repo(request, student, full_name, profile):
     """
     Patikrina repozitoriją GitHub'e ir išsaugo pateikimą.
-    Repozitorija turi egzistuoti ir priklausyti pačiam studentui.
+    Repozitorija turi egzistuoti, priklausyti pačiam studentui ir būti vieša.
     """
     try:
         repo = github.get_repo(full_name, github.user_token(request.user))
@@ -141,6 +141,10 @@ def submit_repo(request, student, full_name, profile):
     owner = repo["owner"]["login"]
     if profile.github_login and owner.lower() != profile.github_login.lower():
         messages.error(request, f"Repozitorija priklauso {owner}, o ne tau. Pateikti galima tik savo repozitoriją.")
+        return False
+    if repo.get("private"):
+        # Dėstytojas privačios repozitorijos nematytų („Nepasiekiama“), todėl jos nepriimame.
+        messages.error(request, f"Repozitorija {repo['full_name']} privati – padaryk ją viešą ir pateik iš naujo.")
         return False
 
     resubmission = student.status != Student.NOT_SUBMITTED

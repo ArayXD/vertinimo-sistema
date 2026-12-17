@@ -181,6 +181,19 @@ class FlowTests(TestCase):
         self.jonas.refresh_from_db()
         self.assertEqual(self.jonas.repo_full_name, "")
 
+    @mock.patch("sistema.github.get_repo")
+    @mock.patch("sistema.github.list_user_repos", return_value=[])
+    def test_private_repo_rejected(self, _repos, get_repo):
+        get_repo.return_value = {"full_name": "jonas/slaptas", "owner": {"login": "jonas"}, "private": True}
+        self.jonas.user = self.student_user
+        self.jonas.save()
+        self.client.force_login(self.student_user)
+        response = self.client.post(reverse("student_course", args=[self.course.pk]),
+                                    {"repo_url": "jonas/slaptas"}, follow=True)
+        self.assertContains(response, "privati")
+        self.jonas.refresh_from_db()
+        self.assertEqual(self.jonas.repo_full_name, "")
+
     @mock.patch("sistema.github.get_repo", return_value=None)
     @mock.patch("sistema.github.list_user_repos", return_value=[])
     def test_missing_repo_rejected(self, _repos, _get_repo):
