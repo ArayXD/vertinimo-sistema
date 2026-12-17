@@ -1,4 +1,5 @@
 {% extends "sistema/base.html" %}
+{% load laikas %}
 {% block title %}{{ course.title }} – žurnalas{% endblock %}
 {% block content %}
 {% include "sistema/destytojas/_course_nav.html" with tab="journal" %}
@@ -42,7 +43,7 @@
       <td class="name"><a href="{% url 'student_detail' course.pk s.pk %}">{{ s.full_name }}</a>
         {% if not s.user %}<br><small class="text-secondary">neprisijungęs</small>{% endif %}</td>
       <td>{% if s.repo_full_name %}<a href="{{ s.repo_url }}" target="_blank" rel="noopener">{{ s.repo_full_name }}</a>
-          {% if s.last_commit_at %}<br><small class="text-secondary" title="{{ s.last_commit_message }}">{{ s.last_commit_at|timesince }} atgal · {{ s.commit_count }} commit'ų</small>{% endif %}
+          {% if s.last_commit_at %}<br><small class="text-secondary" title="{{ s.last_commit_message }}">{{ s.last_commit_at|pries }} · {{ s.commit_count }} commit'ų</small>{% endif %}
           {% else %}<span class="text-secondary">–</span>{% endif %}</td>
       <td>{% include "sistema/_activity.html" with activity=row.activity %}</td>
       <td><span class="badge text-bg-{{ s.status_color }}">{{ s.get_status_display }}</span></td>

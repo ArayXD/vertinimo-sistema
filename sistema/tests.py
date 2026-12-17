@@ -63,6 +63,16 @@ class UnitTests(TestCase):
         s.repo_state = Student.REPO_EMPTY
         self.assertEqual(s.activity()[0], "Tuščia repozitorija")
 
+    def test_lithuanian_time_since(self):
+        from .templatetags.laikas import pries
+        now = timezone.now()
+        self.assertEqual(pries(now - timedelta(seconds=20), now), "ką tik")
+        self.assertEqual(pries(now - timedelta(minutes=5), now), "prieš 5 min.")
+        self.assertEqual(pries(now - timedelta(hours=2, minutes=15), now), "prieš 2 val. 15 min.")
+        self.assertEqual(pries(now - timedelta(days=3, minutes=10), now), "prieš 3 d.")
+        self.assertEqual(pries(now - timedelta(days=9), now), "prieš 1 sav. 2 d.")
+        self.assertEqual(pries(None), "")
+
     @override_settings(TEACHER_LOGINS=["destytoja"])
     def test_teacher_role_from_settings(self):
         from allauth.socialaccount.models import SocialAccount
